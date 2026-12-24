@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b32">
+  <title>Doce cartas para ti</title>
+
+  <style>
+    :root {
+      --verde: #173b32;
+      --verde-claro: #285746;
+      --rojo: #9b3242;
+      --rojo-oscuro: #6f1f2c;
+      --dorado: #d8b56c;
+      --dorado-claro: #f2dfb1;
+      --papel: #fffaf0;
+      --tinta: #3f332e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 24px 24px 88px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--tinta);
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(255, 224, 178, .18), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(214, 100, 120, .20), transparent 36%),
+        radial-gradient(circle at 50% 0%, rgba(216, 181, 108, .16), transparent 45%),
+        linear-gradient(145deg, #0d2622, var(--verde) 48%, #4d222e);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Fondo animado con corazones e imágenes */
+    .nieve {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .nieve .corazon-img {
+      position: absolute;
+      top: -12%;
+      width: var(--tam, 24px);
+      height: var(--tam, 24px);
+      opacity: var(--op, .65);
+      filter: drop-shadow(0 0 8px rgba(216, 181, 108, .45));
+      animation: caer linear infinite;
+    }
+
+    .nieve .corazon-img:nth-child(1)  { left: 6%;  --tam: 22px; --op: .65; animation-duration: 13s; }
+    .nieve .corazon-img:nth-child(2)  { left: 16%; --tam: 30px; --op: .55; animation-duration: 18s; animation-delay: 2s; }
+    .nieve .corazon-img:nth-child(3)  { left: 28%; --tam: 18px; --op: .72; animation-duration: 15s; animation-delay: 4s; }
+    .nieve .corazon-img:nth-child(4)  { left: 41%; --tam: 26px; --op: .6;  animation-duration: 14s; animation-delay: 1s; }
+    .nieve .corazon-img:nth-child(5)  { left: 54%; --tam: 34px; --op: .5;  animation-duration: 19s; animation-delay: 5s; }
+    .nieve .corazon-img:nth-child(6)  { left: 67%; --tam: 20px; --op: .75; animation-duration: 16s; animation-delay: 3s; }
+    .nieve .corazon-img:nth-child(7)  { left: 79%; --tam: 28px; --op: .62; animation-duration: 17s; animation-delay: 2s; }
+    .nieve .corazon-img:nth-child(8)  { left: 89%; --tam: 22px; --op: .68; animation-duration: 14s; animation-delay: 6s; }
+    .nieve .corazon-img:nth-child(9)  { left: 34%; --tam: 24px; --op: .55; animation-duration: 21s; animation-delay: 7s; }
+    .nieve .corazon-img:nth-child(10) { left: 72%; --tam: 19px; --op: .7;  animation-duration: 20s; animation-delay: 8s; }
+
+    /* Partículas al abrir caja */
+    .particula {
+      position: fixed;
+      pointer-events: none;
+      z-index: 20;
+      width: 24px;
+      height: 24px;
+      animation: estallar 1.2s ease-out forwards;
+    }
+
+    /* Barra de música flotante */
+    .musica-bar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid rgba(216, 181, 108, .7);
+      border-radius: 999px;
+      background: rgba(23, 59, 50, .92);
+      color: #fffaf0;
+      font: 600 13px/1 system-ui, sans-serif;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(8px);
+    }
+
+    .musica-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: linear-gradient(135deg, var(--rojo), #c24b5d);
+      color: #fff;
+      font: 600 12px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    .musica-vol {
+      width: 76px;
+      accent-color: var(--dorado);
+      cursor: pointer;
+    }
+
+    .contenedor {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 600px);
+      padding: clamp(24px, 6vw, 46px);
+      border: 1px solid rgba(216, 181, 108, .68);
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at top right, rgba(216, 181, 108, .12), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(155, 50, 66, .08), transparent 40%),
+        var(--papel);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, .38),
+        inset 0 0 0 6px rgba(255, 250, 240, .85),
+        inset 0 0 0 7px rgba(216, 181, 108, .4);
+    }
+
+    .encabezado {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .adorno {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--dorado);
+      font-size: 18px;
+      animation: latir 2.8s ease-in-out infinite;
+    }
+
+    .adorno img {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+
+    .titulo {
+      margin: 0 0 6px;
+      color: var(--verde);
+      font-size: clamp(26px, 5.5vw, 35px);
+      font-style: italic;
+      letter-spacing: .5px;
+    }
+
+    .subtitulo {
+      margin: 0 0 18px;
+      color: #8c6d5c;
+      font-size: 13px;
+      font-style: italic;
+      letter-spacing: .4px;
+    }
+
+    .progreso-texto {
+      margin: 0 0 10px;
+      color: #75675c;
+      font: 600 13px/1.4 system-ui, sans-serif;
+    }
+
+    .barra-progreso {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eadfd0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
+    }
+
+    .barra-progreso span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--rojo), #d16b7a, var(--dorado));
+      transition: width 450ms ease;
+    }
+
+    .carta[hidden] { display: none; }
+    .carta { animation: aparecer 450ms ease both; }
+
+    /* ===== CAJA DE REGALO CON LISTÓN ===== */
+    .caja-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      padding: 26px 12px 14px;
+      text-align: center;
+    }
+
+    .caja-wrap[hidden] { display: none; }
+
+    .caja-regalo {
+      position: relative;
+      width: 220px;
+      height: 170px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: transform 250ms ease;
+      filter: drop-shadow(0 18px 26px rgba(60, 20, 28, .25));
+    }
+
+    .caja-regalo:hover {
+      transform: translateY(-4px) scale(1.02);
+      background: transparent;
+    }
+
+    .caja-regalo:focus-visible {
+      outline: 3px solid var(--dorado);
+      outline-offset: 8px;
+      border-radius: 14px;
+    }
+
+    .caja-base {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 184px;
+      height: 122px;
+      border-radius: 0 0 14px 14px;
+      background: linear-gradient(160deg, var(--rojo), var(--rojo-oscuro));
+      overflow: hidden;
+    }
+
+    .caja-base::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 100%;
+      background: linear-gradient(90deg, #b89143, var(--dorado-claro), var(--dorado), #b89143);
+    }
+
+    .caja-base::after {
+      content: "";
+      position: absolute;
+      top: 46%;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #b89143, var(--dorado-claro), var(--dorado), #b89143);
+    }
+
+    .caja-tapa {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 204px;
+      height: 40px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #b23c4e, var(--rojo));
+      box-shadow: 0 6px 12px rgba(0, 0, 0, .2);
+      transition: transform 650ms cubic-bezier(.22, .9, .32, 1.2), opacity 550ms ease;
+      z-index: 2;
+    }
+
+    .caja-tapa::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 100%;
+      background: linear-gradient(90deg, #b89143, var(--dorado-claro), var(--dorado), #b89143);
+    }
+
+    .mono {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 36px;
+      z-index: 3;
+    }
+
+    .mono::before,
+    .mono::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 40px;
+      height: 30px;
+      border: 6px solid var(--dorado);
+      border-radius: 50% 50% 0 50%;
+      background: rgba(242, 223, 177, .25);
+    }
+
+    .mono::before { left: 2px; transform: rotate(-18deg); }
+    .mono::after { right: 2px; border-radius: 50% 50% 50% 0; transform: rotate(18deg); }
+
+    .mono-nudo {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff3cf, var(--dorado) 60%, #a57d32);
+      z-index: 4;
+    }
+
+    .caja-regalo.abierta .caja-tapa {
+      transform: translate(-50%, -68px) rotate(-14deg);
+      opacity: 0;
+    }
+
+    .caja-regalo.abierta { transform: scale(.96); }
+
+    .caja-etiqueta {
+      margin: 0;
+      color: var(--rojo);
+      font-size: 16px;
+      font-style: italic;
+    }
+
+    .caja-pista {
+      margin: -8px 0 0;
+      color: #827167;
+      font: 500 13px/1.4 system-ui, sans-serif;
+      animation: flotar 2.4s ease-in-out infinite;
+    }
+
+    /* ===== CONTENIDO DE LA CARTA ===== */
+    .carta-contenido-wrap[hidden] { display: none; }
+    .carta-contenido-wrap {
+      animation: revelarCarta 600ms cubic-bezier(.2, .85, .25, 1) both;
+    }
+
+    .sello {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff6e0, #f5e2b5 68%, var(--dorado));
+      box-shadow: 0 6px 14px rgba(111, 31, 44, .24);
+    }
+
+    .sello img {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .carta h2 {
+      margin: 0 0 18px;
+      color: var(--rojo);
+      font-size: clamp(23px, 5vw, 29px);
+      font-style: italic;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .carta h2:focus { outline: none; }
+
+    .contenido-carta {
+      max-height: 36vh;
+      max-height: 36svh;
+      margin-bottom: 24px;
+      overflow-y: auto;
+      padding: 18px 18px 18px 20px;
+      border-left: 3px solid var(--dorado);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .62);
+      font-size: 17px;
+      line-height: 1.85;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    .contenido-carta p { margin: 0 0 15px; }
+    .contenido-carta p:last-child { margin-bottom: 0; }
+
+    .btn-siguiente {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--verde), var(--verde-claro));
+      color: #fffaf0;
+      font: 600 15px/1.4 system-ui, sans-serif;
+      letter-spacing: .3px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(23, 59, 50, .25);
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .btn-siguiente:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-siguiente:focus-visible {
+      outline: 3px solid var(--dorado);
+      outline-offset: 3px;
+    }
+
+    @keyframes caer {
+      to { transform: translateY(115vh) rotate(360deg); }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes revelarCarta {
+      from { opacity: 0; transform: translateY(18px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes latir {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0); opacity: .75; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    @keyframes estallar {
+      0% { transform: translate(0, 0) scale(.6); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot)); opacity: 0; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 14px 96px; }
+      .contenedor { border-radius: 20px; }
+      .contenido-carta { font-size: 16px; padding: 14px; }
+      .caja-regalo { transform: scale(.92); }
+      .caja-regalo:hover { transform: scale(.95) translateY(-3px); }
+      .musica-bar { left: 14px; right: 14px; justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="nieve" id="fondoCorazones" aria-hidden="true"></div>
+
+  <main class="contenedor">
+    <header class="encabezado">
+      <div class="adorno" aria-hidden="true">
+        <img class="img-corazon-rojo" alt="">
+        <span>✦</span>
+        <img class="img-corazon-dorado" alt="">
+      </div>
+      <p class="titulo">Doce cartas para ti</p>
+      <p class="subtitulo">Cada caja guarda un pedacito de lo que siento por ti</p>
+      <p class="progreso-texto" id="progreso" role="status" aria-live="polite"></p>
+      <div
+        class="barra-progreso"
+        role="progressbar"
+        aria-label="Progreso de lectura"
+        aria-valuemin="1"
+        aria-valuemax="12"
+        aria-valuenow="1"
+      >
+        <span id="barra"></span>
+      </div>
+    </header>
+
+    <div id="cartas"></div>
+  </main>
+
+  <aside class="musica-bar" aria-label="Control de melodía">
+    <button type="button" class="musica-btn" id="btnMusica">♪ Activar melodía</button>
+    <input type="range" class="musica-vol" id="volMusica" min="0" max="1" step="0.02" value="0.35" aria-label="Volumen de la melodía">
+  </aside>
+
+  <script>
+    const SVG_CORAZON_ROJO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff7a8e"/><stop offset="55%" stop-color="#b83246"/><stop offset="100%" stop-color="#6b1624"/></radialGradient></defs><path fill="url(#g)" d="M32 57S7 40.7 7 22.8C7 13.7 14.1 7 22.4 7c5.1 0 8.5 2.5 9.6 4.7C33.1 9.5 36.5 7 41.6 7 49.9 7 57 13.7 57 22.8 57 40.7 32 57 32 57z"/></svg>')}`;
+    const SVG_CORAZON_DORADO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="d" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="#fff0c2"/><stop offset="50%" stop-color="#d8b56c"/><stop offset="100%" stop-color="#9b7224"/></radialGradient></defs><path fill="url(#d)" d="M32 57S7 40.7 7 22.8C7 13.7 14.1 7 22.4 7c5.1 0 8.5 2.5 9.6 4.7C33.1 9.5 36.5 7 41.6 7 49.9 7 57 13.7 57 22.8 57 40.7 32 57 32 57z"/></svg>')}`;
+
+    document.querySelectorAll(".img-corazon-rojo").forEach((img) => { img.src = SVG_CORAZON_ROJO; });
+    document.querySelectorAll(".img-corazon-dorado").forEach((img) => { img.src = SVG_CORAZON_DORADO; });
+
+    const fondoCorazones = document.getElementById("fondoCorazones");
+    for (let i = 0; i < 10; i++) {
+      const img = document.createElement("img");
+      img.className = "corazon-img";
+      img.alt = "";
+      img.src = i % 3 === 0 ? SVG_CORAZON_DORADO : SVG_CORAZON_ROJO;
+      fondoCorazones.append(img);
+    }
+
+    const cartas = [
+      {
+        titulo: "El comienzo",
+        parrafos: [
+          "Hola Mi amor, recuerdas la vez que quedamos por primera vez para poder vernos después de decirte todo lo que sentia por ti, ese dia estuve muy nervioso y muy feliz, era la primera vez que llevaba flores a alguien, aquel dia me centre mas en tu linda y hermosa sonrisa, ahi me di cuenta que te volviste en el motivo por el cual debía empezar a ser mejor por ti y por todo lo que queria tener contigo.\nGRACIAS POR DARME LA OPORTUNIDAD DE SER PARTE DE TU VIDA"
+        ]
+      },
+      {
+        titulo: "Un recuerdo",
+        parrafos: [
+          "Recuerdo la vez que estuvimos tirados en el pasto, mientras te abrazaba y te daba besos por toda la cara, tu tomaste la iniciativa y decidiste darme el primer beso, el cual se convertiria en el inicio de mi mayor adicción y perdición, pasaron los días y al poco tiempo tome la valentia y la fuerza para poder pedirte que seas mi novia, supongo que aun recuerdas que te dije lo que sentia en una carta que al final tenia la preguntá: ¿Amy Nikole Guerrero Sosa, me darías la oportunidad de ser tu novio?, no tienes que responder ahora; pero lo hiciste me dijiste SÍ, SÍ ACEPTO, y ahi empezo la hermosa relación que estamos contruyendo juntos."
+        ]
+      },
+      {
+        titulo: "Algo que quería decirte",
+        parrafos: [
+          "Jamás me cansaré de decirtelo, quizás muchas veces sonará repetitivo o incluso quizás te llegues a cansar, pero jamás me cansaré de repetir lo mucho que TE AMO, que me haces feliz, que me complementas y que estoy perdidamente enamorado de ti, Niko, yo quiero seguir siendo aquel con quien jamás te canses de decir TE AMO, con quien siempre sientas que puedes ser vulnerable y que te sientas protegida, quiero seguir de tu lado y mostrarte que tan enamorado y loco por ti estoy, quiero todo contigo. TE AMO"
+        ]
+      },
+      {
+        titulo: "Una solución",
+        parrafos: [
+          "Se que aun nos queda mucho por vivir y experimentar, aun somos jóvenes, pero quiero pasar por todo aquello que sea necesario para estar siempre contigo, no prometo que no vayamos a discutir o que vayamos a tener diferencias de opiones o quizás discusiones que no tienen nada que ver con lo estemos pasando en ese momento, pero quiero siempre tomarte de mano y poder solucionarlo, no quiero perderte por situaciones que podemos resolver juntos, no quiero un amor que ahora se hizo muy popular, quiero un amor de antaño, donde siempre decidamos ser nosotros contra el problema, y contra todo aquel obstaculo que se interponga en nuestra historia. Quiero ser tu hogar, quiero ser tu compañero de vida y estar siempre a tu lado."
+        ]
+      },
+      {
+        titulo: "Nosotros",
+        parrafos: [
+          "Amor todo lo que hemos estado pasando y compartiendo me a demostrado que si dos personas se quieren y se aman, lo pueden lograr juntos, quiero seguir llenandote de detalles, de sonrisas y de momentos que siempre vayamos a recordar, desde que llegaste a mi vida todo empezo a ser más bello y deslumbrante, empezamos a hacer que nuestros gustos se vuelvan de ambos, quiero seguir aprendiendo más de ti para poder amarte aún más y mostrarte que jamás me iré de tu lado."
+        ]
+      },
+      {
+        titulo: "Seamos cómplices",
+        parrafos: [
+          "Quiero que sepas que estoy dispuesto a hacer miles de locuras por ti, eres una mujer maravillosa, asombrosa, inteligente y muy hermosa; aun sigo preguntandome como fue que llegué a gustarte y que me dieras la oportunidad de amarte, esa sera una preguntá que jamás podre quitarme de la cabeza, eres amable, haces mucho por mi sin darte cuenta, cada que me corriges y me enseñas. Amor mío no dudes en decirme lo que piensas, lo que te da miedo, lo que te preocupa o lo que te alegra, porque a mi me encanta poder escucharte, me encanta escuchar todo aquello que te apasiona, aquello que hace que tus ojitos brillen, quiero ser participe de todas aquellas metas y sueños tuyos. Dejame ser cómplice de tus locuras y sueños."
+        ]
+      },
+      {
+        titulo: "Sueño",
+        parrafos: [
+          "Mi mayor deseo contigo para esta Navida es y fue el habernos encontrado y haber decidido darnos la oportunidad de poder estar juntos, me hace muy feliz el poder estar a tu lado y verte cumplir las metas que tienes y que es lo que te apasiona, dejame acompañarte y admirar la grandeza de tus habilidades y de tu valentia."
+        ]
+      },
+      {
+        titulo: "Promesa",
+        parrafos: [
+          "Prometo quedarme contigo y acompañarte en todo lo que te propongas, aplaudire y celebrare cada logro que tengas, estaré en aquellos momentos en los cuáles creas que no tienes lugar aquí, te abrazaré y te abrigare cada que sientas y tengas miedo sobre algo, siempre apostare por que logres lo que te propongas, desafiare mis miedo y mi orgullo por hacerte feliz y protegerte, te cuidare cuando todos te den la espalda, estaré para ti donde sea que estes."
+        ]
+      },
+      {
+        titulo: "Tiempo",
+        parrafos: [
+          "Durante el poco tiempo que estamos, quiero seguir construyendo una historia donde nunca dejemos de elegirnos y demostrarnos lo mucho que nos amamos y como luchamos por cuidarnos y seguimos nuestros sueños."
+        ]
+      },
+      {
+        titulo: "Refugio en lo simple\n(poema)",
+        parrafos: [
+          "No hace falta inventar un cielo nuevo\nni prometer mareas imposibles;\nbasta con tu voz cruzando el cuarto,\ncon el calor exacto de tu mano\ncuando el día se vuelve cuesta arriba.\n\nAmar es saber dónde descansar\nsin pedir permiso ni disfraz,\ncomo el río que reconoce su orilla\ny el silencio que ya no pesa."
+        ]
+      },
+      {
+        titulo: "A la orilla del tiempo",
+        parrafos: [
+          "No mide el pulso la estación pasada\nni quiebra el mármol lo que fue cimiento;\nsi calla el labio, guarda el pensamiento\nla luz que el alba dejó ya marcada.\n\nBuscó la sombra, pero no fue nada\nfrente al desvelo de un constante aliento;\nni el largo invierno ni el severo viento\nborran la huella de una voz amada.\n\nQue si el reloj consume su destino\ny apaga el oro de la tarde lenta,\nqueda en la esencia un rumbo cristalino:\n\nno es la memoria quien el daño cuenta,\nsino el afecto que, en su propio sino,\nsabe qué llama el olvido no avienta."
+        ]
+      },
+      {
+        titulo: "Te amo",
+        parrafos: [
+          "Esta es la última carta.",
+          "Amor gracias por todo aquello que haces por mi, por enseñarme, amarme, cuidarme y entenderme, aprecio mucho todo lo que haces por mi y tambien cuanto me demuestras que tanto me amas, cada detalla, cada caricia, cada beso, cada momento que compartimos, cuando nos quedamos dormidos en llamada, cuando estamos a solas divirtiendonos y cuando salimos a comer, cuando te tomo de la mano, todo aquello que hacemos juntos es lo que más aprecio y más recuerdo de nosotros, quiero seguir contruyendo ese tipo de recuendo y momento que solo nosotros podemos tener quiero ser tu lugar seguro y tu complice en todo mi amor. TE AMO MI CHICA DE ZAFIROS DESLUMBRANTES"
+        ]
+      }
+    ];
+
+    const contenedorCartas = document.getElementById("cartas");
+    const textoProgreso = document.getElementById("progreso");
+    const barra = document.getElementById("barra");
+    const indicador = document.querySelector('[role="progressbar"]');
+    let indiceActual = 0;
+
+    /* ===== MELODÍA SUAVE (WEB AUDIO API) ===== */
+    const btnMusica = document.getElementById("btnMusica");
+    const volMusica = document.getElementById("volMusica");
+    let audioCtx = null;
+    let masterGain = null;
+    let timerMelodia = null;
+    let reproduciendo = false;
+    let pasoNota = 0;
+
+    const notasMelodia = [
+      523.25, 659.25, 783.99, 659.25,
+      493.88, 659.25, 783.99, 659.25,
+      440.00, 523.25, 659.25, 523.25,
+      392.00, 493.88, 587.33, 493.88
+    ];
+
+    function tocarNota(freq) {
+      if (!audioCtx || !masterGain) return;
+      const ahora = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, ahora);
+
+      gain.gain.setValueAtTime(0.0001, ahora);
+      gain.gain.exponentialRampToValueAtTime(0.18, ahora + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 1.15);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(ahora);
+      osc.stop(ahora + 1.2);
+    }
+
+    function iniciarMelodia() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = Number(volMusica.value) * 0.35;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (reproduciendo) return;
+
+      reproduciendo = true;
+      btnMusica.textContent = "❚❚ Pausar melodía";
+      tocarNota(notasMelodia[pasoNota % notasMelodia.length]);
+      pasoNota++;
+
+      timerMelodia = setInterval(() => {
+        tocarNota(notasMelodia[pasoNota % notasMelodia.length]);
+        pasoNota++;
+      }, 620);
+    }
+
+    function pausarMelodia() {
+      reproduciendo = false;
+      clearInterval(timerMelodia);
+      btnMusica.textContent = "♪ Activar melodía";
+    }
+
+    btnMusica.addEventListener("click", () => {
+      if (reproduciendo) pausarMelodia();
+      else iniciarMelodia();
+    });
+
+    volMusica.addEventListener("input", () => {
+      if (masterGain) {
+        masterGain.gain.value = Number(volMusica.value) * 0.35;
+      }
+    });
+
+    function lanzarChispas(origen) {
+      const rect = origen.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 14; i++) {
+        const img = document.createElement("img");
+        img.className = "particula";
+        img.alt = "";
+        img.src = i % 2 === 0 ? SVG_CORAZON_ROJO : SVG_CORAZON_DORADO;
+        img.style.left = `${cx}px`;
+        img.style.top = `${cy}px`;
+
+        const angulo = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const dist = 75 + Math.random() * 75;
+        img.style.setProperty("--tx", `${Math.cos(angulo) * dist}px`);
+        img.style.setProperty("--ty", `${Math.sin(angulo) * dist - 30}px`);
+        img.style.setProperty("--rot", `${(Math.random() - 0.5) * 90}deg`);
+
+        document.body.append(img);
+        setTimeout(() => img.remove(), 1250);
+      }
+    }
+
+    function crearCarta(datos, indice) {
+      const seccion = document.createElement("section");
+      seccion.className = "carta";
+      seccion.hidden = true;
+
+      const cajaWrap = document.createElement("div");
+      cajaWrap.className = "caja-wrap";
+
+      const cajaBtn = document.createElement("button");
+      cajaBtn.type = "button";
+      cajaBtn.className = "caja-regalo";
+      cajaBtn.dataset.accion = "abrir";
+      cajaBtn.setAttribute("aria-label", `Abrir regalo de la carta ${indice + 1}`);
+      cajaBtn.innerHTML = `
+        <div class="caja-tapa">
+          <div class="mono"><span class="mono-nudo"></span></div>
+        </div>
+        <div class="caja-base"></div>
+      `;
+
+      const etiqueta = document.createElement("p");
+      etiqueta.className = "caja-etiqueta";
+      etiqueta.textContent = `Para ti — Carta ${indice + 1}`;
+
+      const pista = document.createElement("p");
+      pista.className = "caja-pista";
+      pista.textContent = "Toca la caja para desatar el listón";
+
+      cajaWrap.append(cajaBtn, etiqueta, pista);
+
+      const cartaWrap = document.createElement("div");
+      cartaWrap.className = "carta-contenido-wrap";
+      cartaWrap.hidden = true;
+
+      const sello = document.createElement("div");
+      sello.className = "sello";
+      sello.setAttribute("aria-hidden", "true");
+      const selloImg = document.createElement("img");
+      selloImg.src = SVG_CORAZON_ROJO;
+      selloImg.alt = "";
+      sello.append(selloImg);
+
+      const titulo = document.createElement("h2");
+      titulo.tabIndex = -1;
+      titulo.textContent = datos.titulo;
+
+      const contenido = document.createElement("div");
+      contenido.className = "contenido-carta";
+
+      datos.parrafos.forEach((texto) => {
+        const parrafo = document.createElement("p");
+        parrafo.textContent = texto;
+        contenido.append(parrafo);
+      });
+
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "btn-siguiente";
+      boton.dataset.accion = indice === cartas.length - 1 ? "reiniciar" : "siguiente";
+      boton.textContent = indice === cartas.length - 1
+        ? "Volver a abrir desde el inicio"
+        : "Siguiente regalo →";
+
+      cartaWrap.append(sello, titulo, contenido, boton);
+      seccion.append(cajaWrap, cartaWrap);
+
+      return seccion;
+    }
+
+    cartas.forEach((datos, indice) => {
+      contenedorCartas.append(crearCarta(datos, indice));
+    });
+
+    const secciones = contenedorCartas.querySelectorAll(".carta");
+
+    function mostrarCarta(indice) {
+      indiceActual = indice;
+
+      secciones.forEach((carta, i) => {
+        const esActual = i === indiceActual;
+        carta.hidden = !esActual;
+
+        if (esActual) {
+          const cajaWrap = carta.querySelector(".caja-wrap");
+          const cajaBtn = carta.querySelector(".caja-regalo");
+          const cartaWrap = carta.querySelector(".carta-contenido-wrap");
+
+          cajaBtn.classList.remove("abierta");
+          cajaBtn.disabled = false;
+          cajaWrap.hidden = false;
+          cartaWrap.hidden = true;
+        }
+      });
+
+      const numero = indiceActual + 1;
+      textoProgreso.textContent = `Carta ${numero} de ${cartas.length}`;
+      indicador.setAttribute("aria-valuemax", cartas.length);
+      indicador.setAttribute("aria-valuenow", numero);
+      barra.style.width = `${(numero / cartas.length) * 100}%`;
+    }
+
+    contenedorCartas.addEventListener("click", (evento) => {
+      const boton = evento.target.closest("button[data-accion]");
+      if (!boton) return;
+
+      const accion = boton.dataset.accion;
+
+      if (accion === "abrir") {
+        if (!reproduciendo) iniciarMelodia();
+        boton.disabled = true;
+        boton.classList.add("abierta");
+        lanzarChispas(boton);
+
+        const seccion = secciones[indiceActual];
+        setTimeout(() => {
+          seccion.querySelector(".caja-wrap").hidden = true;
+          const cartaWrap = seccion.querySelector(".carta-contenido-wrap");
+          cartaWrap.hidden = false;
+          cartaWrap.querySelector("h2").focus();
+        }, 580);
+      } else if (accion === "siguiente" && indiceActual < cartas.length - 1) {
+        mostrarCarta(indiceActual + 1);
+      } else if (accion === "reiniciar") {
+        mostrarCarta(0);
+      }
+    });
+
+    mostrarCarta(0);
+  </script>
+</body>
+</html>
